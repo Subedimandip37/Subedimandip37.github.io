@@ -176,6 +176,26 @@
       "source": "Nepal Research 1991 PDF + election.nepsebajar.com 2048 winners (205 constituencies). Geography: Wikimedia 1991 results-by-constituency map (pre-census delimitation; 10 seats differ from 1994)."
     },
     {
+      "id": "hor-2015",
+      "level": "national",
+      "body": "House of Representatives",
+      "year": 1959,
+      "year_bs": 2015,
+      "date": "18 February – 3 April 1959",
+      "title": "House of Representatives 2015 (1959)",
+      "note": "Nepal's first general election (109 seats). Constituencies used place names with directional labels rather than today's district-N numbering. Map boundaries are approximate reconstructions from 1950s administrative districts (the structure on the period map), partitioned by seat names.",
+      "races": [
+        {
+          "id": "fptp",
+          "label": "First past the post",
+          "geography": "hor1959",
+          "seats": 109,
+          "file": "races/hor-2015-fptp.json"
+        }
+      ],
+      "source": "Results: user compilation + Election Commission / Wikipedia winner list. Geography: approximate 1951–62 district dissolve of modern local units, split by 1959 constituency names (source map is administrative districts, not a labeled 109-seat delimitation)."
+    },
+    {
       "id": "pa-2079",
       "level": "provincial",
       "body": "Provincial Assemblies",
@@ -317,6 +337,10 @@
     "hor1994": {
       "label": "205 HoR constituencies (1994 delimitation, from the 1994 results map)",
       "file": "geo/hor1994.geojson"
+    },
+    "hor1959": {
+      "label": "109 HoR constituencies (1959 / 2015 BS, approximate)",
+      "file": "geo/hor1959.geojson"
     }
   }
 }
