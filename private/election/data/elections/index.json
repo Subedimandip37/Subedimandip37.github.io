@@ -135,7 +135,7 @@
           "file": "races/hor-2056-fptp.json"
         }
       ],
-      "source": "Election Commission via nepalresearch.org (205 FPTP). Geography: Wikimedia 1999 results-by-constituency map (same district seat counts as 1994; some boundaries redrawn)."
+      "source": "Election Commission via nepalresearch.org (205 FPTP). Geography: Wikimedia 1999 results-by-constituency map (same district seat counts as 1994; some boundaries redrawn). Kathmandu-7 and Chitawan-4 polygons are approximate reconstructions from local-unit geography (western/southwestern Kathmandu; Madi + western Chitwan plains)."
     },
     {
       "id": "hor-2051",
@@ -154,7 +154,7 @@
           "file": "races/hor-2051-fptp.json"
         }
       ],
-      "source": "Nepal Archives + EC top-two Wayback archive (205/205). Geography: Wikimedia 1994 results-by-constituency map (post-1991-census delimitation; a few unlabeled seats filled from the 1999 map)."
+      "source": "Nepal Archives + EC top-two Wayback archive (205/205). Geography: Wikimedia 1994 results-by-constituency map (post-1991-census delimitation; a few unlabeled seats filled from the 1999 map). Kathmandu-7 and Chitawan-4 polygons are approximate reconstructions from local-unit geography (western/southwestern Kathmandu; Madi + western Chitwan plains)."
     },
     {
       "id": "hor-2048",
