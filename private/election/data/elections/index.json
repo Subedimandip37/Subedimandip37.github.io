@@ -1,253 +1,310 @@
 {
- "elections": [
-  {
-   "id": "hor-2082",
-   "level": "national",
-   "body": "House of Representatives",
-   "year": 2026,
-   "year_bs": 2082,
-   "date": "5 March 2026",
-   "title": "House of Representatives 2082 (2026)",
-   "races": [
+  "elections": [
     {
-     "id": "fptp",
-     "label": "First past the post",
-     "geography": "hor2017",
-     "seats": 165,
-     "file": "races/hor-2082-fptp.json"
+      "id": "hor-2082",
+      "level": "national",
+      "body": "House of Representatives",
+      "year": 2026,
+      "year_bs": 2082,
+      "date": "5 March 2026",
+      "title": "House of Representatives 2082 (2026)",
+      "races": [
+        {
+          "id": "fptp",
+          "label": "First past the post",
+          "geography": "hor2017",
+          "seats": 165,
+          "file": "races/hor-2082-fptp.json"
+        },
+        {
+          "id": "pr",
+          "label": "Proportional (party list)",
+          "geography": null,
+          "seats": 110,
+          "file": "races/hor-2082-pr.json"
+        }
+      ],
+      "source": "Election Commission of Nepal (result.election.gov.np)."
     },
     {
-     "id": "pr",
-     "label": "Proportional (party list)",
-     "geography": null,
-     "seats": 110,
-     "file": "races/hor-2082-pr.json"
-    }
-   ],
-   "source": "Election Commission of Nepal (result.election.gov.np)."
-  },
-  {
-   "id": "hor-2079",
-   "level": "national",
-   "body": "House of Representatives",
-   "year": 2022,
-   "year_bs": 2079,
-   "date": "20 November 2022",
-   "title": "House of Representatives 2079 (2022)",
-   "races": [
-    {
-     "id": "fptp",
-     "label": "First past the post",
-     "geography": "hor2017",
-     "seats": 165,
-     "file": "races/hor-2079-fptp.json"
+      "id": "hor-2079",
+      "level": "national",
+      "body": "House of Representatives",
+      "year": 2022,
+      "year_bs": 2079,
+      "date": "20 November 2022",
+      "title": "House of Representatives 2079 (2022)",
+      "races": [
+        {
+          "id": "fptp",
+          "label": "First past the post",
+          "geography": "hor2017",
+          "seats": 165,
+          "file": "races/hor-2079-fptp.json"
+        },
+        {
+          "id": "pr",
+          "label": "Proportional (party list)",
+          "geography": "hor2017",
+          "seats": 110,
+          "file": "races/hor-2079-pr.json"
+        }
+      ],
+      "source": "Election Commission of Nepal (result.election.gov.np)."
     },
     {
-     "id": "pr",
-     "label": "Proportional (party list)",
-     "geography": "hor2017",
-     "seats": 110,
-     "file": "races/hor-2079-pr.json"
-    }
-   ],
-   "source": "Election Commission of Nepal (result.election.gov.np)."
-  },
-  {
-   "id": "hor-2074",
-   "level": "national",
-   "body": "House of Representatives",
-   "year": 2017,
-   "year_bs": 2074,
-   "date": "26 November and 7 December 2017",
-   "title": "House of Representatives 2074 (2017)",
-   "races": [
-    {
-     "id": "fptp",
-     "label": "First past the post",
-     "geography": "hor2017",
-     "seats": 165,
-     "file": "races/hor-2074-fptp.json"
-    }
-   ],
-   "source": "Election Commission of Nepal."
-  },
-  {
-   "id": "ca-2070",
-   "level": "national",
-   "body": "Constituent Assembly",
-   "year": 2013,
-   "year_bs": 2070,
-   "date": "19 November 2013",
-   "title": "Constituent Assembly 2070 (2013)",
-   "note": "240 constituencies of the 2008–2013 delimitation, redrawn from former VDC boundaries.",
-   "races": [
-    {
-     "id": "fptp",
-     "label": "First past the post",
-     "geography": "ca2008",
-     "seats": 240,
-     "file": "races/ca-2070-fptp.json"
+      "id": "hor-2074",
+      "level": "national",
+      "body": "House of Representatives",
+      "year": 2017,
+      "year_bs": 2074,
+      "date": "26 November and 7 December 2017",
+      "title": "House of Representatives 2074 (2017)",
+      "races": [
+        {
+          "id": "fptp",
+          "label": "First past the post",
+          "geography": "hor2017",
+          "seats": 165,
+          "file": "races/hor-2074-fptp.json"
+        }
+      ],
+      "source": "Election Commission of Nepal."
     },
     {
-     "id": "pr",
-     "label": "Proportional (party list)",
-     "geography": null,
-     "seats": 335,
-     "file": "races/ca-2070-pr.json"
-    }
-   ],
-   "source": "Election Commission of Nepal, compiled by Open Knowledge Nepal (github.com/okfnepal/electionnepal13). 2008 constituency boundaries rebuilt from former VDC boundaries (GADM 3.6) and the Election Commission's list of VDCs and wards in each constituency. Where a municipality was split, the split follows today's ward boundaries and is approximate."
-  },
-  {
-   "id": "ca-2064",
-   "level": "national",
-   "body": "Constituent Assembly",
-   "year": 2008,
-   "year_bs": 2064,
-   "date": "10 April 2008",
-   "title": "Constituent Assembly 2064 (2008)",
-   "note": "Only the leading candidates in each constituency are available. Boundaries redrawn from former VDC boundaries.",
-   "races": [
-    {
-     "id": "fptp",
-     "label": "First past the post",
-     "geography": "ca2008",
-     "seats": 240,
-     "file": "races/ca-2064-fptp.json"
-    }
-   ],
-   "source": "Leading candidates: nepalarchives.com. Winners: Election Commission of Nepal via Open Nepal (github.com/opennepal/odp-election). 2008 constituency boundaries rebuilt from former VDC boundaries (GADM 3.6) and the Election Commission's list of VDCs and wards in each constituency. Where a municipality was split, the split follows today's ward boundaries and is approximate."
-  },
-  {
-   "id": "pa-2079",
-   "level": "provincial",
-   "body": "Provincial Assemblies",
-   "year": 2022,
-   "year_bs": 2079,
-   "date": "20 November 2022",
-   "title": "Provincial Assemblies 2079 (2022)",
-   "races": [
-    {
-     "id": "fptp",
-     "label": "First past the post",
-     "geography": "pa2017",
-     "seats": 330,
-     "file": "races/pa-2079-fptp.json"
+      "id": "ca-2070",
+      "level": "national",
+      "body": "Constituent Assembly",
+      "year": 2013,
+      "year_bs": 2070,
+      "date": "19 November 2013",
+      "title": "Constituent Assembly 2070 (2013)",
+      "note": "240 constituencies of the 2008–2013 delimitation, redrawn from former VDC boundaries.",
+      "races": [
+        {
+          "id": "fptp",
+          "label": "First past the post",
+          "geography": "ca2008",
+          "seats": 240,
+          "file": "races/ca-2070-fptp.json"
+        },
+        {
+          "id": "pr",
+          "label": "Proportional (party list)",
+          "geography": null,
+          "seats": 335,
+          "file": "races/ca-2070-pr.json"
+        }
+      ],
+      "source": "Election Commission of Nepal, compiled by Open Knowledge Nepal (github.com/okfnepal/electionnepal13). 2008 constituency boundaries rebuilt from former VDC boundaries (GADM 3.6) and the Election Commission's list of VDCs and wards in each constituency. Where a municipality was split, the split follows today's ward boundaries and is approximate."
     },
     {
-     "id": "pr",
-     "label": "Proportional (party list)",
-     "geography": "hor2017",
-     "seats": 220,
-     "note": "Party-list votes are counted by HoR constituency.",
-     "file": "races/pa-2079-pr.json"
-    }
-   ],
-   "source": "Election Commission of Nepal (result.election.gov.np). Provincial constituency boundaries: Election Commission of Nepal."
-  },
-  {
-   "id": "pa-2074",
-   "level": "provincial",
-   "body": "Provincial Assemblies",
-   "year": 2017,
-   "year_bs": 2074,
-   "date": "26 November and 7 December 2017",
-   "title": "Provincial Assemblies 2074 (2017)",
-   "races": [
-    {
-     "id": "fptp",
-     "label": "First past the post",
-     "geography": "pa2017",
-     "seats": 330,
-     "file": "races/pa-2074-fptp.json"
-    }
-   ],
-   "source": "Election Commission of Nepal. Provincial constituency boundaries: Election Commission of Nepal."
-  },
-  {
-   "id": "local-2079",
-   "level": "local",
-   "body": "Local levels",
-   "year": 2022,
-   "year_bs": 2079,
-   "date": "13 May 2022",
-   "title": "Local elections 2079 (2022)",
-   "races": [
-    {
-     "id": "head",
-     "label": "Mayor / Chair",
-     "geography": "local",
-     "seats": 753,
-     "file": "races/local-2079-head.json"
+      "id": "ca-2064",
+      "level": "national",
+      "body": "Constituent Assembly",
+      "year": 2008,
+      "year_bs": 2064,
+      "date": "10 April 2008",
+      "title": "Constituent Assembly 2064 (2008)",
+      "note": "Only the leading candidates in each constituency are available. Boundaries redrawn from former VDC boundaries.",
+      "races": [
+        {
+          "id": "fptp",
+          "label": "First past the post",
+          "geography": "ca2008",
+          "seats": 240,
+          "file": "races/ca-2064-fptp.json"
+        }
+      ],
+      "source": "Leading candidates: nepalarchives.com. Winners: Election Commission of Nepal via Open Nepal (github.com/opennepal/odp-election). 2008 constituency boundaries rebuilt from former VDC boundaries (GADM 3.6) and the Election Commission's list of VDCs and wards in each constituency. Where a municipality was split, the split follows today's ward boundaries and is approximate."
     },
     {
-     "id": "deputy",
-     "label": "Deputy mayor / Vice-chair",
-     "geography": "local",
-     "seats": 753,
-     "file": "races/local-2079-deputy.json"
+      "id": "hor-2056",
+      "level": "national",
+      "body": "House of Representatives",
+      "year": 1999,
+      "year_bs": 2056,
+      "date": "3 and 17 May 1999",
+      "title": "House of Representatives 2056 (1999)",
+      "races": [
+        {
+          "id": "fptp",
+          "label": "First past the post",
+          "geography": "ca2008",
+          "seats": 205,
+          "file": "races/hor-2056-fptp.json"
+        }
+      ],
+      "source": "Election Commission of Nepal via nepalresearch.org. All 205 FPTP constituencies. Boundaries use the 2008 delimitation as an approximate backdrop."
     },
     {
-     "id": "ward",
-     "label": "Ward chair",
-     "geography": "ward",
-     "seats": 6743,
-     "file": "races/local-2079-ward.json"
+      "id": "hor-2051",
+      "level": "national",
+      "body": "House of Representatives",
+      "year": 1994,
+      "year_bs": 2051,
+      "date": "15 November 1994",
+      "title": "House of Representatives 2051 (1994)",
+      "races": [
+        {
+          "id": "fptp",
+          "label": "First past the post",
+          "geography": "ca2008",
+          "seats": 205,
+          "file": "races/hor-2051-fptp.json"
+        }
+      ],
+      "source": "Nepal Archives constituency pages. 202 of 205 constituencies included (Dhading-1, Kanchanpur-1 and Nuwakot-2 are missing from the archive). Boundaries use the 2008 delimitation as an approximate backdrop."
+    },
+    {
+      "id": "hor-2048",
+      "level": "national",
+      "body": "House of Representatives",
+      "year": 1991,
+      "year_bs": 2048,
+      "date": "12 May 1991",
+      "title": "House of Representatives 2048 (1991)",
+      "races": [
+        {
+          "id": "fptp",
+          "label": "First past the post",
+          "geography": "ca2008",
+          "seats": 205,
+          "file": "races/hor-2048-fptp.json"
+        }
+      ],
+      "source": "Nepal Research 1991 constituency results PDF. 193 constituencies with a published winner vote total (some district names modernised, e.g. Dangdeukhuri→Dang, Kotang→Khotang). Trailing candidates often lack vote counts in the source. Boundaries use the 2008 delimitation as an approximate backdrop."
+    },
+    {
+      "id": "pa-2079",
+      "level": "provincial",
+      "body": "Provincial Assemblies",
+      "year": 2022,
+      "year_bs": 2079,
+      "date": "20 November 2022",
+      "title": "Provincial Assemblies 2079 (2022)",
+      "races": [
+        {
+          "id": "fptp",
+          "label": "First past the post",
+          "geography": "pa2017",
+          "seats": 330,
+          "file": "races/pa-2079-fptp.json"
+        },
+        {
+          "id": "pr",
+          "label": "Proportional (party list)",
+          "geography": "hor2017",
+          "seats": 220,
+          "note": "Party-list votes are counted by HoR constituency.",
+          "file": "races/pa-2079-pr.json"
+        }
+      ],
+      "source": "Election Commission of Nepal (result.election.gov.np). Provincial constituency boundaries: Election Commission of Nepal."
+    },
+    {
+      "id": "pa-2074",
+      "level": "provincial",
+      "body": "Provincial Assemblies",
+      "year": 2017,
+      "year_bs": 2074,
+      "date": "26 November and 7 December 2017",
+      "title": "Provincial Assemblies 2074 (2017)",
+      "races": [
+        {
+          "id": "fptp",
+          "label": "First past the post",
+          "geography": "pa2017",
+          "seats": 330,
+          "file": "races/pa-2074-fptp.json"
+        }
+      ],
+      "source": "Election Commission of Nepal. Provincial constituency boundaries: Election Commission of Nepal."
+    },
+    {
+      "id": "local-2079",
+      "level": "local",
+      "body": "Local levels",
+      "year": 2022,
+      "year_bs": 2079,
+      "date": "13 May 2022",
+      "title": "Local elections 2079 (2022)",
+      "races": [
+        {
+          "id": "head",
+          "label": "Mayor / Chair",
+          "geography": "local",
+          "seats": 753,
+          "file": "races/local-2079-head.json"
+        },
+        {
+          "id": "deputy",
+          "label": "Deputy mayor / Vice-chair",
+          "geography": "local",
+          "seats": 753,
+          "file": "races/local-2079-deputy.json"
+        },
+        {
+          "id": "ward",
+          "label": "Ward chair",
+          "geography": "ward",
+          "seats": 6743,
+          "file": "races/local-2079-ward.json"
+        }
+      ],
+      "source": "Election Commission of Nepal (result.election.gov.np)."
+    },
+    {
+      "id": "local-2074",
+      "level": "local",
+      "body": "Local levels",
+      "year": 2017,
+      "year_bs": 2074,
+      "date": "May–September 2017",
+      "title": "Local elections 2074 (2017)",
+      "races": [
+        {
+          "id": "head",
+          "label": "Mayor / Chair",
+          "geography": "local",
+          "seats": 753,
+          "file": "races/local-2074-head.json"
+        },
+        {
+          "id": "deputy",
+          "label": "Deputy mayor / Vice-chair",
+          "geography": "local",
+          "seats": 753,
+          "file": "races/local-2074-deputy.json"
+        },
+        {
+          "id": "ward",
+          "label": "Ward chair",
+          "geography": "ward",
+          "seats": 6742,
+          "file": "races/local-2074-ward.json"
+        }
+      ],
+      "source": "Election Commission of Nepal."
     }
-   ],
-   "source": "Election Commission of Nepal (result.election.gov.np)."
-  },
-  {
-   "id": "local-2074",
-   "level": "local",
-   "body": "Local levels",
-   "year": 2017,
-   "year_bs": 2074,
-   "date": "May–September 2017",
-   "title": "Local elections 2074 (2017)",
-   "races": [
-    {
-     "id": "head",
-     "label": "Mayor / Chair",
-     "geography": "local",
-     "seats": 753,
-     "file": "races/local-2074-head.json"
+  ],
+  "geographies": {
+    "hor2017": {
+      "label": "165 HoR constituencies (2017 delimitation)"
     },
-    {
-     "id": "deputy",
-     "label": "Deputy mayor / Vice-chair",
-     "geography": "local",
-     "seats": 753,
-     "file": "races/local-2074-deputy.json"
+    "pa2017": {
+      "label": "330 Provincial Assembly constituencies",
+      "file": "geo/pa2017.geojson"
     },
-    {
-     "id": "ward",
-     "label": "Ward chair",
-     "geography": "ward",
-     "seats": 6742,
-     "file": "races/local-2074-ward.json"
+    "ca2008": {
+      "label": "240 constituencies (2008 delimitation, approximate; also used to display 1991–99's 205 seats)",
+      "file": "geo/ca2008.geojson"
+    },
+    "local": {
+      "label": "753 local units"
+    },
+    "ward": {
+      "label": "6,743 wards"
     }
-   ],
-   "source": "Election Commission of Nepal."
   }
- ],
- "geographies": {
-  "hor2017": {
-   "label": "165 HoR constituencies (2017 delimitation)"
-  },
-  "pa2017": {
-   "label": "330 Provincial Assembly constituencies",
-   "file": "geo/pa2017.geojson"
-  },
-  "ca2008": {
-   "label": "240 constituencies (2008 delimitation, approximate)",
-   "file": "geo/ca2008.geojson"
-  },
-  "local": {
-   "label": "753 local units"
-  },
-  "ward": {
-   "label": "6,743 wards"
-  }
- }
 }
