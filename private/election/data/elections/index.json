@@ -130,12 +130,12 @@
         {
           "id": "fptp",
           "label": "First past the post",
-          "geography": "ca2008",
+          "geography": "hor1999",
           "seats": 205,
           "file": "races/hor-2056-fptp.json"
         }
       ],
-      "source": "Election Commission of Nepal via nepalresearch.org. All 205 FPTP constituencies. Boundaries use the 2008 delimitation as an approximate backdrop."
+      "source": "Election Commission of Nepal via nepalresearch.org. All 205 FPTP constituencies. Boundaries digitized from the Wikimedia 1999 results-by-constituency map."
     },
     {
       "id": "hor-2051",
@@ -149,12 +149,12 @@
         {
           "id": "fptp",
           "label": "First past the post",
-          "geography": "ca2008",
+          "geography": "hor1999",
           "seats": 205,
           "file": "races/hor-2051-fptp.json"
         }
       ],
-      "source": "Nepal Archives constituency pages. 202 of 205 constituencies included (Dhading-1, Kanchanpur-1 and Nuwakot-2 are missing from the archive). Boundaries use the 2008 delimitation as an approximate backdrop."
+      "source": "Nepal Archives constituency pages (202 of 205; Dhading-1, Kanchanpur-1 and Nuwakot-2 missing from the archive). Boundaries digitized from the Wikimedia 1999 results-by-constituency map."
     },
     {
       "id": "hor-2048",
@@ -168,12 +168,12 @@
         {
           "id": "fptp",
           "label": "First past the post",
-          "geography": "ca2008",
+          "geography": "hor1999",
           "seats": 205,
           "file": "races/hor-2048-fptp.json"
         }
       ],
-      "source": "Nepal Research 1991 constituency results PDF. 193 constituencies with a published winner vote total (some district names modernised, e.g. Dangdeukhuri→Dang, Kotang→Khotang). Trailing candidates often lack vote counts in the source. Boundaries use the 2008 delimitation as an approximate backdrop."
+      "source": "Nepal Research 1991 constituency results PDF (193 constituencies with published winner totals). Boundaries digitized from the Wikimedia 1999 results-by-constituency map."
     },
     {
       "id": "pa-2079",
@@ -297,7 +297,7 @@
       "file": "geo/pa2017.geojson"
     },
     "ca2008": {
-      "label": "240 constituencies (2008 delimitation, approximate; also used to display 1991–99's 205 seats)",
+      "label": "240 constituencies (2008 delimitation, approximate)",
       "file": "geo/ca2008.geojson"
     },
     "local": {
@@ -305,6 +305,10 @@
     },
     "ward": {
       "label": "6,743 wards"
+    },
+    "hor1999": {
+      "label": "205 HoR constituencies (1991–1999 delimitation, from the 1999 results map)",
+      "file": "geo/hor1999.geojson"
     }
   }
 }
