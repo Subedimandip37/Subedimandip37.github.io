@@ -135,7 +135,7 @@
           "file": "races/hor-2056-fptp.json"
         }
       ],
-      "source": "Election Commission of Nepal via nepalresearch.org. All 205 FPTP constituencies. Boundaries digitized from the Wikimedia 1999 results-by-constituency map."
+      "source": "Election Commission via nepalresearch.org (205 FPTP). Geography: Wikimedia 1999 results-by-constituency map (same district seat counts as 1994; some boundaries redrawn)."
     },
     {
       "id": "hor-2051",
@@ -149,12 +149,12 @@
         {
           "id": "fptp",
           "label": "First past the post",
-          "geography": "hor1999",
+          "geography": "hor1994",
           "seats": 205,
           "file": "races/hor-2051-fptp.json"
         }
       ],
-      "source": "Nepal Archives constituency pages plus Election Commission top-two archive (election.gov.np via Wayback Machine; 205/205 constituencies). Boundaries digitized from the Wikimedia 1999 results-by-constituency map."
+      "source": "Nepal Archives + EC top-two Wayback archive (205/205). Geography: Wikimedia 1994 results-by-constituency map (post-1991-census delimitation; a few unlabeled seats filled from the 1999 map)."
     },
     {
       "id": "hor-2048",
@@ -168,12 +168,12 @@
         {
           "id": "fptp",
           "label": "First past the post",
-          "geography": "hor1999",
+          "geography": "hor1991",
           "seats": 205,
           "file": "races/hor-2048-fptp.json"
         }
       ],
-      "source": "Nepal Research 1991 constituency results PDF, filled from election.nepsebajar.com 2048 winners (204 constituencies). Boundaries digitized from the Wikimedia 1999 results-by-constituency map."
+      "source": "Nepal Research 1991 PDF + election.nepsebajar.com 2048 winners (205 constituencies). Geography: Wikimedia 1991 results-by-constituency map (pre-census delimitation; 10 seats differ from 1994)."
     },
     {
       "id": "pa-2079",
@@ -307,8 +307,16 @@
       "label": "6,743 wards"
     },
     "hor1999": {
-      "label": "205 HoR constituencies (1991–1999 delimitation, from the 1999 results map)",
+      "label": "205 HoR constituencies (1999 delimitation, from the 1999 results map)",
       "file": "geo/hor1999.geojson"
+    },
+    "hor1991": {
+      "label": "205 HoR constituencies (1991 delimitation, from the 1991 results map)",
+      "file": "geo/hor1991.geojson"
+    },
+    "hor1994": {
+      "label": "205 HoR constituencies (1994 delimitation, from the 1994 results map)",
+      "file": "geo/hor1994.geojson"
     }
   }
 }
