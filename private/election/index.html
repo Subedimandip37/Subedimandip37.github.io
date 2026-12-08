@@ -1,0 +1,1017 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Election results | Mandip Subedi</title>
+<meta name="description" content="Election results for Nepal's House of Representatives, provincial assemblies and local races.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  #app { display: flex; height: 100%; }
+  #panel { width: 340px; flex-shrink: 0; overflow-y: auto; padding: 16px; background: #fff; border-right: 1px solid #ddd; z-index: 1000; }
+  #map { flex: 1; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  .sub { color: #666; font-size: 13px; margin: 0 0 12px; }
+  #search { width: 100%; padding: 8px 10px; font-size: 14px; border: 1px solid #bbb; border-radius: 6px; }
+  #reset { margin-top: 8px; padding: 6px 10px; font-size: 13px; border: 1px solid #bbb; border-radius: 6px; background: #f6f6f6; cursor: pointer; }
+  #info { margin-top: 14px; font-size: 14px; }
+  #info h2 { font-size: 17px; margin: 0 0 6px; }
+  #info .meta { color: #555; margin-bottom: 10px; }
+  .muni { display: flex; gap: 8px; margin-bottom: 8px; line-height: 1.35; }
+  .swatch { width: 14px; height: 14px; border-radius: 3px; border: 2px solid; flex-shrink: 0; margin-top: 2px; }
+  .muni small { color: #666; }
+  .muni.clickable { cursor: pointer; border-radius: 6px; padding: 4px; margin: 0 -4px 4px; }
+  .muni.clickable:hover { background: #f2f2f2; }
+  .back { display: inline-block; margin-bottom: 8px; font-size: 13px; color: #1a66d6; cursor: pointer; }
+  .back:hover { text-decoration: underline; }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0; }
+  .fact { background: #f5f6f8; border-radius: 6px; padding: 6px 8px; }
+  .fact b { display: block; font-size: 15px; }
+  .fact span { font-size: 11px; color: #666; }
+  .section { margin-top: 14px; }
+  .section h3 { font-size: 13px; margin: 0 0 6px; text-transform: uppercase; letter-spacing: .03em; color: #444; }
+  .bar { display: grid; grid-template-columns: 118px 1fr 44px; align-items: center; gap: 6px; font-size: 12.5px; margin: 3px 0; }
+  .bar .track { background: #eceef1; height: 9px; border-radius: 5px; position: relative; overflow: hidden; }
+  .bar .fill { background: #2f7de1; height: 100%; border-radius: 5px; }
+  .bar .val { text-align: right; font-variant-numeric: tabular-nums; }
+  .bar .track { overflow: visible; }
+  .bar .fill { display: block; background: #a9c9f0; }
+  .bar .cmp { position: absolute; top: -3px; bottom: -3px; width: 3px; border-radius: 1px; box-shadow: 0 0 0 1px #fff; }
+  .tick-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; margin-top: 10px; }
+  .tick-legend i { display: inline-block; width: 3px; height: 12px; margin-right: 5px; vertical-align: -2px; }
+  .tick-legend .note { flex-basis: 100%; margin-top: 2px; }
+  .note { font-size: 11.5px; color: #777; margin-top: 6px; line-height: 1.4; }
+  .source { font-size: 11px; color: #888; margin-top: 16px; border-top: 1px solid #eee; padding-top: 8px; }
+  .legend { margin-top: 16px; font-size: 12px; color: #444; }
+  .legend div { display: flex; align-items: center; gap: 6px; margin: 3px 0; }
+  .legend span { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
+  .ward-label { background: transparent; border: none; box-shadow: none; color: #fe086c; font-weight: 800; font-size: 17px;
+                text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 5px #fff; padding: 0; }
+  .ward-label::before { display: none; }
+  .ward-label { text-align: center; line-height: 1.15; }
+  .ward-label small { font-size: 12px; font-weight: 700; }
+  .ward-label .extra { font-size: 11px; font-weight: 600; }
+  .hide-ward-names .ward-label small, .hide-ward-names .ward-label br { display: none; }
+  .hide-extra-names .ward-label .extra { display: none; }
+  .leaflet-popup-content small { color: #777; }
+  .hint { color: #777; font-size: 13px; }
+  .tabs { display: flex; gap: 0; margin: 0 0 12px; border: 1px solid #1a66d6; border-radius: 8px; overflow: hidden; }
+  .tabs button { flex: 1; padding: 8px 6px; font-size: 14px; font-weight: 600; border: none; background: #fff; color: #1a66d6; cursor: pointer; }
+  .tabs button.active { background: #1a66d6; color: #fff; }
+  .subtabs { display: flex; gap: 6px; margin: 0 0 12px; }
+  .subtabs button { flex: 1; padding: 6px; font-size: 13px; border: 1px solid #ccc; border-radius: 6px; background: #f6f6f6; cursor: pointer; }
+  .subtabs button.active { border-color: #1a66d6; background: #e8f0fc; color: #1a4fa0; font-weight: 600; }
+  .subtabs button:disabled { color: #aaa; cursor: not-allowed; }
+  .field { display: block; font-size: 12px; color: #555; margin: 0 0 10px; }
+  .field select { display: block; width: 100%; margin-top: 4px; padding: 7px 8px; font-size: 14px; border: 1px solid #bbb; border-radius: 6px; background: #fff; }
+  .ramp div { display: flex; align-items: center; gap: 8px; font-size: 12.5px; margin: 2px 0; font-variant-numeric: tabular-nums; }
+  .ramp span { width: 22px; height: 14px; border-radius: 3px; border: 1px solid rgba(0,0,0,.15); flex-shrink: 0; }
+  .picked { margin-top: 14px; padding: 10px; background: #f5f6f8; border-radius: 8px; font-size: 13.5px; }
+  .picked h2 { font-size: 16px; margin: 0 0 4px; }
+  .picked .big { font-size: 22px; font-weight: 700; margin: 6px 0 2px; }
+  .link-btn { margin-top: 8px; padding: 6px 10px; font-size: 13px; border: 1px solid #1a66d6; color: #1a66d6; background: #fff; border-radius: 6px; cursor: pointer; }
+  .loading { color: #777; font-size: 13px; margin: 8px 0; }
+  .votes td { padding: 3px 4px; font-size: 13px; vertical-align: top; }
+  .votes td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .party-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; flex-shrink: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+  .chips button { padding: 5px 9px; font-size: 13px; border: 1px solid #ccc; border-radius: 16px; background: #f6f6f6; cursor: pointer; line-height: 1.2; }
+  .chips button small { color: #777; font-size: 11px; }
+  .chips button.active { border-color: #1a66d6; background: #1a66d6; color: #fff; }
+  .chips button.active small { color: #dbe7fb; }
+  .prow { display: grid; grid-template-columns: 1fr 64px 58px; align-items: center; gap: 6px; font-size: 12.5px; margin: 4px 0; }
+  .prow > span:first-child { display: flex; align-items: center; min-width: 0; }
+  .prow .track { background: #eceef1; height: 8px; border-radius: 4px; overflow: hidden; }
+  .prow .track i { display: block; height: 100%; }
+  .prow .val { text-align: right; font-variant-numeric: tabular-nums; }
+  .prow.clickable { cursor: pointer; border-radius: 4px; }
+  .prow.clickable:hover { background: #f2f2f2; }
+  .cand { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 6px 0; border-bottom: 1px solid #eceef1; font-size: 13px; }
+  .cand .who { display: flex; align-items: flex-start; }
+  .cand .who .party-dot { margin-top: 4px; }
+  .cand small { color: #666; }
+  .cand .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cand .track { grid-column: 1 / -1; background: #eceef1; height: 5px; border-radius: 3px; overflow: hidden; }
+  .cand .track i { display: block; height: 100%; }
+  .cand.won { font-weight: 600; }
+  .members div { font-size: 12.5px; margin: 3px 0; display: flex; align-items: center; }
+  @media (max-width: 700px) {
+    #app { flex-direction: column-reverse; }
+    #panel { width: 100%; height: 42%; border-right: none; border-top: 1px solid #ddd; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="panel">
+    <h1>Election results</h1>
+    <p class="sub">National, provincial and local results on the map</p>
+    <div class="tabs" id="mode-tabs">
+      <button type="button" data-mode="demographics">Demographics</button>
+      <button type="button" data-mode="elections" class="active">Election Results</button>
+    </div>
+
+    <div id="demographics-pane" hidden>
+      <div class="subtabs" id="view-tabs">
+        <button type="button" data-view="explore" class="active">Explore areas</button>
+        <button type="button" data-view="variable">Map a variable</button>
+      </div>
+      <div id="explore-pane">
+        <input id="search" list="constituency-list" placeholder="Search a constituency, e.g. Kaski 3" autocomplete="off">
+        <datalist id="constituency-list"></datalist>
+        <button id="reset" type="button">Show all of Nepal</button>
+        <div id="info"><p class="hint">Click a constituency on the map or search above to see its wards.</p></div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div id="variable-pane" hidden>
+        <label class="field">Variable<select id="var-select"></select></label>
+        <div class="subtabs" id="level-tabs">
+          <button type="button" data-level="local" class="active">Local units</button>
+          <button type="button" data-level="ward">Wards</button>
+        </div>
+        <label class="field">Colour classes<select id="class-select">
+          <option value="quantile">Equal number of areas in each colour</option>
+          <option value="equal">Equal ranges of values</option>
+        </select></label>
+        <div id="var-legend"></div>
+        <div id="var-picked"><p class="hint">Hover over the map to see values. Click an area for more.</p></div>
+        <div class="source">Source: National Population and Housing Census 2021, National Statistics Office, Nepal.</div>
+      </div>
+    </div>
+
+    <div id="elections-pane">
+      <div class="subtabs" id="el-level-tabs">
+        <button type="button" data-level="national" class="active">National</button>
+        <button type="button" data-level="provincial">Provincial</button>
+        <button type="button" data-level="local">Local</button>
+      </div>
+      <div class="chips" id="el-elections"></div>
+      <div class="subtabs" id="el-races"></div>
+      <label class="field">Colour the map by<select id="el-color">
+        <option value="winner">Winning party</option>
+        <option value="margin">Winning party, shaded by margin of victory</option>
+        <option value="share">One party's share of the vote</option>
+      </select></label>
+      <label class="field" id="el-party-field" hidden>Party<select id="el-party"></select></label>
+      <div id="el-legend"></div>
+      <div id="election-info"></div>
+      <div id="el-summary"></div>
+      <div class="source" id="el-source"></div>
+    </div>
+  </div>
+  <div id="map"></div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const DATA_VERSION = "20260929224059";
+const PROVINCE_COLORS = {1: "#e41a1c", 2: "#377eb8", 3: "#4daf4a", 4: "#984ea3", 5: "#ff7f00", 6: "#ffd92f", 7: "#a65628"};
+const PROVINCE_NAMES = {1: "Koshi", 2: "Madhesh", 3: "Bagmati", 4: "Gandaki", 5: "Lumbini", 6: "Karnali", 7: "Sudurpashchim"};
+const MUNI_COLORS = ["#ff7f00", "#9200ff", "#06f5f4", "#ffe600", "#ff2e93", "#3cff3c", "#1e90ff", "#ff4040", "#c0ff00", "#ffffff"];
+
+const hybrid = L.tileLayer("https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}", {
+  maxZoom: 20, attribution: "Map data &copy; Google"
+});
+const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom: 19, attribution: "&copy; OpenStreetMap contributors"
+});
+
+const map = L.map("map", { layers: [hybrid], zoomSnap: 0.25 });
+const nepalBounds = L.latLngBounds([26.35, 80.06], [30.45, 88.2]);
+map.fitBounds(nepalBounds);
+
+// Ward names only fit on screen once zoomed in: numbers only below WARD_NAME_ZOOM,
+// the main name from there, and the second/third names from EXTRA_NAMES_ZOOM.
+const WARD_NAME_ZOOM = 12;
+const EXTRA_NAMES_ZOOM = 13;
+const updateWardNames = () => {
+  const z = map.getZoom(), el = map.getContainer();
+  el.classList.toggle("hide-ward-names", z < WARD_NAME_ZOOM);
+  el.classList.toggle("hide-extra-names", z < EXTRA_NAMES_ZOOM);
+};
+
+function wardLabel(q) {
+  const names = q.names.map(escapeHtml);
+  if (names.length === 0) return `${q.ward}`;
+  if (names.length === 1) return `${q.ward} <small>(${names[0]})</small>`;
+  return `${q.ward}<br><small>${names[0]}</small>` +
+    names.slice(1).map(n => `<small class="extra"><br>${n}</small>`).join("");
+}
+map.on("zoomend", updateWardNames);
+updateWardNames();
+
+let constituencies, protectedAreas, wardLayer, labelLayer, selected = null;
+const byId = {};
+
+function outlineStyle(f) {
+  const isSelected = selected && f.properties.id === selected;
+  return {
+    color: isSelected ? "#ffff00" : "#ffffff",
+    weight: isSelected ? 4 : 1.2,
+    fillColor: PROVINCE_COLORS[f.properties.province_no],
+    fillOpacity: selected ? 0 : 0.35
+  };
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+}
+
+function info(html) {
+  const el = document.getElementById("info");
+  el.innerHTML = html;
+  document.getElementById("panel").scrollTop = 0;
+  return el;
+}
+
+const fmt = n => n == null ? "–" : Math.round(n).toLocaleString("en-US");
+const fmt1 = n => n == null ? "–" : n.toLocaleString("en-US", { maximumFractionDigits: 1 });
+const title = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+function fact(value, label) { return `<div class="fact"><b>${value}</b><span>${label}</span></div>`; }
+
+const TICKS = { ward: "#e6007e", muni: "#111111", nation: "#ff8c00" };
+
+// rows: [label, percent, ticks]; ticks: [{ value, color, name }]
+function bars(heading, rows) {
+  return `<div class="section"><h3>${heading}</h3>` + rows.filter(r => r[1] != null).map(([label, v, ticks = []]) => {
+    ticks = ticks.filter(t => t.value != null);
+    const hover = ticks.map(t => `${t.name}: ${t.value > 0 && t.value < 0.1 ? "<0.1" : fmt1(t.value)}%`).join("\n");
+    return `<div class="bar" title="${escapeHtml(hover)}"><span>${escapeHtml(label)}</span><span class="track">` +
+      `<span class="fill" style="width:${Math.min(v, 100)}%"></span>` +
+      ticks.map(t => `<span class="cmp" style="left:calc(${Math.min(t.value, 100)}% - 1px);background:${t.color}"></span>`).join("") +
+      `</span><span class="val">${fmt1(v)}%</span></div>`;
+  }).join("") + `</div>`;
+}
+
+function tickLegend(refs) {
+  return `<div class="tick-legend">${refs.map(r =>
+    `<span><i style="background:${r.color}"></i>${escapeHtml(r.name)}</span>`).join("")}
+    <div class="note">Bars show ${escapeHtml(refs[0].name)}. Hover over a bar to see the exact figures.</div></div>`;
+}
+
+// Census figures shared by the ward and local unit views. `refs` are the areas to
+// mark with ticks on each bar: [{ name, color, c }], the first being the one shown.
+function censusHtml(c, area, refs = []) {
+  if (!c) return `<p class="note">No census figures are published for this area.</p>`;
+  const k = key => refs.map(r => ({ name: r.name, color: r.color, value: r.c ? r.c[key] : null }));
+  return `<div class="facts">
+      ${fact(fmt(c.population), "Population")}
+      ${fact(fmt(c.households), "Households")}
+      ${fact(fmt1(area) + " km²", "Area")}
+      ${fact(area ? fmt(c.population / area) + " /km²" : "–", "Population density")}
+      ${fact(fmt1(c.hh_size), "People per household")}
+      ${fact(fmt1(c.sex_ratio), "Males per 100 females")}
+      ${fact(fmt(c.absent_abroad), "Usually live abroad")}
+      ${fact(fmt(c.absent_in_country), "Away elsewhere in Nepal")}
+    </div>` + (refs.length ? tickLegend(refs) : "") +
+    bars("Age", [["0–14 years", c.age_0_14, k("age_0_14")], ["15–59 years", c.age_15_59, k("age_15_59")],
+                 ["60+ years", c.age_60_plus, k("age_60_plus")]]) +
+    bars("Literacy (age 5+)", [["Everyone", c.literacy, k("literacy")], ["Men", c.literacy_male, k("literacy_male")],
+                               ["Women", c.literacy_female, k("literacy_female")]]) +
+    bars("Households", [["Cook with LPG gas", c.fuel_lpg, k("fuel_lpg")], ["Cook with firewood", c.fuel_wood, k("fuel_wood")],
+                        ["Piped drinking water", c.water_piped, k("water_piped")], ["Flush toilet", c.toilet_flush, k("toilet_flush")],
+                        ["No toilet", c.toilet_none, k("toilet_none")]]) +
+    bars("Households that have", [["Smartphone", c.has_smartphone, k("has_smartphone")], ["Internet", c.has_internet, k("has_internet")],
+                                  ["Television", c.has_tv, k("has_tv")], ["Motorcycle / scooter", c.has_motorcycle, k("has_motorcycle")],
+                                  ["Refrigerator", c.has_fridge, k("has_fridge")], ["Car / jeep / van", c.has_car, k("has_car")]]);
+}
+
+const listKey = s => s.toLowerCase().replace(/[^a-z]/g, "");
+
+// Caste, religion and language are only published per local unit, so these bars show
+// the local unit with ticks for it and for Nepal.
+function demographicsHtml(c, muniName, withLegend) {
+  if (!c || !c.caste) return "";
+  const nat = (current.data && current.data.national) || {};
+  const rows = (list, key, label = l => l) => list.map(([l, v]) => [label(l), v, [
+    { name: muniName, color: TICKS.muni, value: v },
+    { name: "Nepal", color: TICKS.nation, value: nat[key] ? nat[key][listKey(l)] : null }]]);
+  const legend = withLegend ? tickLegend([{ name: muniName, color: TICKS.muni }, { name: "Nepal", color: TICKS.nation }]) : "";
+  return legend + bars("Caste / ethnicity", rows(c.caste.slice(0, 6), "caste")) +
+    bars("Religion", rows(c.religion.slice(0, 4), "religion", title)) +
+    bars("Mother tongue", rows(c.mother_tongue.slice(0, 5), "mother_tongue"));
+}
+
+const SOURCE_NOTE = `<div class="source">Source: National Population and Housing Census 2021,
+  National Statistics Office, Nepal. Area is from the ward boundary map.</div>`;
+
+let current = null; // { props, data, muniColor } for the selected constituency
+
+function highlight(match) {
+  if (!wardLayer) return;
+  wardLayer.eachLayer(l => {
+    const q = l.feature.properties, on = match(q), color = current.muniColor[q.municipality];
+    l.setStyle(on ? { color: on === "strong" ? "#ffff00" : color, weight: on === "strong" ? 5 : 3.5, fillOpacity: 0.18, fillColor: color }
+                  : { color, weight: 1.5, fillOpacity: 0.02, fillColor: color });
+    if (on === "strong") l.bringToFront();
+  });
+}
+
+function nationRef() { return { name: "Nepal", color: TICKS.nation, c: current.data.national }; }
+
+function wardsOf(muni) { return current.data.features.filter(f => f.properties.municipality === muni); }
+
+function showConstituency() {
+  const p = current.props;
+  if (wardLayer && current.data) wardLayer.setStyle(wardStyle);
+  const el = info(`<h2>${p.name}</h2>
+    <div class="meta">${p.district} district, ${p.province} Province<br>${p.wards} wards in ${p.municipalities.length} local units</div>
+    <div class="facts">
+      ${fact(fmt(p.population), "Population (2021)")}
+      ${fact(fmt(p.households), "Households")}
+      ${fact(fmt1(p.area_km2) + " km²", "Area")}
+      ${fact(p.area_km2 ? fmt(p.population / p.area_km2) + " /km²" : "–", "Population density")}
+    </div>
+    ${p.municipalities.map(m => `<div class="muni clickable" data-muni="${escapeHtml(m.name)}"><span class="swatch" style="border-color:${current.muniColor[m.name]}"></span>
+      <div><b>${m.name}</b> <small>${m.type}</small><br><small>Wards ${m.wards.join(", ")}</small></div></div>`).join("")}
+    <p class="hint">Click a local unit above, or a ward on the map, to see its census profile. Zoom in to see ward names.</p>`);
+  el.querySelectorAll("[data-muni]").forEach(d => d.addEventListener("click", () => showMunicipality(d.dataset.muni)));
+}
+
+function showMunicipality(name, zoom = true) {
+  if (!current.data) return;
+  const m = current.data.municipalities[name] || {}, c = m.census;
+  const wards = wardsOf(name);
+  const type = wards.length ? wards[0].properties.type : "";
+  const inHere = wards.map(f => f.properties.ward);
+  highlight(q => q.municipality === name);
+  if (zoom && wards.length) map.fitBounds(L.geoJSON({ type: "FeatureCollection", features: wards }).getBounds(), { padding: [30, 30] });
+  const split = m.total_wards && inHere.length < m.total_wards
+    ? `<p class="note">Only wards ${inHere.join(", ")} of this ${m.total_wards}-ward local unit are in ${current.props.name}.
+       Figures below are for the whole local unit.</p>` : "";
+  const el = info(`<span class="back" data-back>&larr; ${current.props.name}</span>
+    <h2>${name} ${type}</h2>
+    <div class="meta">${current.props.district} district, ${current.props.province} Province<br>${m.total_wards || inHere.length} wards</div>
+    ${split}
+    ${censusHtml(c, m.area_km2, [{ name: name, color: TICKS.muni, c }, nationRef()])}
+    ${demographicsHtml(c, name, false)}
+    <div class="section"><h3>Wards in this constituency</h3>
+      ${wards.map(f => `<div class="muni clickable" data-ward="${f.properties.ward}"><div><b>Ward ${f.properties.ward}</b>
+        ${f.properties.names.length ? `<small>${f.properties.names.map(escapeHtml).join(", ")}</small>` : ""}
+        ${f.properties.census ? `<br><small>${fmt(f.properties.census.population)} people</small>` : ""}</div></div>`).join("")}
+    </div>
+    ${SOURCE_NOTE}`);
+  el.querySelector("[data-back]").addEventListener("click", showConstituency);
+  el.querySelectorAll("[data-ward]").forEach(d => d.addEventListener("click", () =>
+    showWard(wards.find(f => f.properties.ward === +d.dataset.ward), true)));
+}
+
+function showWard(f, zoom = false) {
+  const q = f.properties, m = current.data.municipalities[q.municipality] || {};
+  highlight(w => w === q ? "strong" : w.municipality === q.municipality);
+  if (zoom) map.fitBounds(L.geoJSON(f).getBounds(), { padding: [40, 40], maxZoom: 15 });
+  const names = q.names.map(escapeHtml);
+  const heading = names.length === 1 ? ` (${names[0]})` : "";
+  const places = names.length > 1 ? `<div class="meta">Main places: ${names.join(", ")}</div>` : "";
+  const vdc = q.former_vdc ? `<div class="meta">Part of former ${escapeHtml(q.former_vdc)} VDC</div>` : "";
+  const source = names.length ? `<p class="note">Ward name source: ${q.name_source}</p>` : "";
+  const demo = demographicsHtml(m.census, q.municipality, true);
+  const el = info(`<span class="back" data-back>&larr; ${current.props.name}</span> &nbsp;
+    <span class="back" data-muni>&larr; ${q.municipality}</span>
+    <h2>Ward ${q.ward}${heading}</h2>
+    <div class="meta">${q.municipality} ${q.type}, ${current.props.district} district</div>
+    ${places}${vdc}
+    ${q.also_in.length ? `<p class="note">This ward is split between ${current.props.name} and ${q.also_in.join(", ")}.
+      The boundary data doesn't show where, so the map shows the whole ward and the figures are for the whole ward.</p>` : ""}
+    ${censusHtml(q.census, q.area_km2, [{ name: `Ward ${q.ward}`, color: TICKS.ward, c: q.census },
+                                        { name: q.municipality, color: TICKS.muni, c: m.census }, nationRef()])}
+    ${demo ? `<div class="section"><p class="note">Caste, religion and language are published only for whole local units.
+      These are for all of ${q.municipality}:</p></div>${demo}` : ""}
+    ${source}
+    ${SOURCE_NOTE}`);
+  el.querySelector("[data-back]").addEventListener("click", showConstituency);
+  el.querySelector("[data-muni]").addEventListener("click", () => showMunicipality(q.municipality));
+}
+
+function wardStyle(f) {
+  const color = current.muniColor[f.properties.municipality];
+  return { color, weight: 2.5, fillOpacity: 0.05, fillColor: color };
+}
+
+function selectConstituency(id, zoom = true) {
+  const layer = byId[id];
+  if (!layer) return;
+  const p = layer.feature.properties;
+  selected = id;
+  constituencies.setStyle(constituencyStyle);
+  constituencies.eachLayer(l => { l.getElement().style.pointerEvents = l === layer ? "none" : ""; });
+  layer.bringToFront();
+  if (zoom) map.fitBounds(layer.getBounds(), { padding: [20, 20] });
+  document.getElementById("search").value = p.name;
+  if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
+
+  const muniColor = {};
+  p.municipalities.forEach((m, i) => { muniColor[m.name] = MUNI_COLORS[i % MUNI_COLORS.length]; });
+  current = { props: p, data: null, muniColor };
+  showConstituency();
+
+  if (wardLayer) map.removeLayer(wardLayer);
+  if (labelLayer) map.removeLayer(labelLayer);
+  return fetch(`data/wards/${id}.geojson?v=${DATA_VERSION}`).then(r => r.json()).then(data => {
+    if (selected !== id) return;
+    current.data = data;
+    wardLayer = L.geoJSON(data, {
+      style: wardStyle,
+      onEachFeature: (f, l) => {
+        const q = f.properties;
+        l.bindTooltip(`${q.municipality} ward ${q.ward}` + (q.census ? ` · ${fmt(q.census.population)} people` : ""), { sticky: true });
+        l.on("click", e => { L.DomEvent.stopPropagation(e); showWard(f); });
+      }
+    }).addTo(map);
+    labelLayer = L.layerGroup(data.features.map(f =>
+      L.tooltip({ permanent: true, direction: "center", className: "ward-label", interactive: false })
+        .setLatLng(f.properties.label)
+        .setContent(wardLabel(f.properties))
+    )).addTo(map);
+    layer.bringToFront();
+  });
+}
+
+function resetView() {
+  selected = null;
+  current = null;
+  if (wardLayer) map.removeLayer(wardLayer);
+  if (labelLayer) map.removeLayer(labelLayer);
+  wardLayer = labelLayer = null;
+  constituencies.setStyle(constituencyStyle);
+  constituencies.eachLayer(l => { l.getElement().style.pointerEvents = ""; });
+  document.getElementById("search").value = "";
+  history.replaceState(null, "", location.pathname + location.search);
+  info('<p class="hint">Click a constituency on the map or search above to see its wards.</p>');
+  map.fitBounds(nepalBounds);
+}
+
+// ---------------------------------------------------------------------------
+// Modes: Demographics (explore areas / map a variable) and Election Results.
+// ---------------------------------------------------------------------------
+const state = { mode: "elections", view: "explore", variable: "density", level: "local", classing: "quantile",
+                elLevel: "national", election: null, race: null, colorBy: "winner", party: null, area: null };
+
+const $ = id => document.getElementById(id);
+const toggleActive = (container, attr, value) =>
+  container.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset[attr] === value));
+
+function constituencyStyle(f) {
+  if (state.mode === "elections") {
+    // Current constituency outlines help read provincial and local maps, but not the 2008 ones.
+    const g = currentRace() && currentRace().geography;
+    const show = g === "pa2017" || g === "local" || g === "ward" || g === null;
+    return { color: "#ffffff", weight: g === "pa2017" ? 2 : 1, opacity: show ? 0.9 : 0,
+             fillColor: "#9e9e9e", fillOpacity: g === null ? 0.25 : 0 };
+  }
+  if (state.view === "variable") return { color: "#ffffff", weight: 0.8, opacity: 0.7, fillOpacity: 0 };
+  return outlineStyle(f);
+}
+
+function onConstituencyClick(id) {
+  if (state.mode === "demographics" && state.view === "explore" && selected !== id) selectConstituency(id);
+}
+
+function setConstituencyPointer(on) {
+  constituencies.eachLayer(l => {
+    l.getElement().style.pointerEvents = on && !(state.view === "explore" && state.mode === "demographics" && l.feature.properties.id === selected) ? "" : "none";
+  });
+}
+
+function setHash(h) { history.replaceState(null, "", location.pathname + location.search + (h ? "#" + h : "")); }
+
+function applyMode() {
+  const demo = state.mode === "demographics", explore = demo && state.view === "explore";
+  toggleActive($("mode-tabs"), "mode", state.mode);
+  toggleActive($("view-tabs"), "view", state.view);
+  $("demographics-pane").hidden = !demo;
+  $("elections-pane").hidden = demo;
+  $("explore-pane").hidden = !explore;
+  $("variable-pane").hidden = !(demo && state.view === "variable");
+
+  [wardLayer, labelLayer].forEach(l => l && (explore ? l.addTo(map) : map.removeLayer(l)));
+  if (explore) protectedAreas.addTo(map); else map.removeLayer(protectedAreas);
+  if (varLayer && !(demo && state.view === "variable")) map.removeLayer(varLayer);
+  if (elLayer && demo) map.removeLayer(elLayer);
+
+  constituencies.setStyle(constituencyStyle);
+  setConstituencyPointer(explore);
+  if (explore && selected) byId[selected].bringToFront();
+
+  if (explore) { setHash(selected || ""); return Promise.resolve(); }
+  return demo ? drawVariable() : enterElections();
+}
+
+function setMode(mode, view) {
+  state.mode = mode;
+  if (view) state.view = view;
+  return applyMode();
+}
+
+// ---- Map a variable --------------------------------------------------------
+const PALETTE = ["#ffffcc", "#c7e9b4", "#7fcdbb", "#41b6c4", "#1d91c0", "#225ea8", "#0c2c84"];
+const NO_DATA = "#9e9e9e";
+map.createPane("variables").style.zIndex = 390;
+const varRenderer = L.canvas({ pane: "variables", padding: 0.3 });
+const levelData = {};
+let variables = [], varLayer = null, varLayerLevel = null, varBreaks = [], varPicked = null;
+
+function loadLevel(level) {
+  const file = level === "ward" ? "wards" : "local_units";
+  return levelData[level] ||= fetch(`data/variables/${file}.geojson?v=${DATA_VERSION}`).then(r => r.json());
+}
+
+function currentVariable() { return variables.find(v => v.id === state.variable) || variables[0]; }
+
+function fmtValue(x, v) {
+  if (x == null) return "–";
+  if (v.unit === "%") return (x > 0 && x < 0.1 ? "<0.1" : fmt1(x)) + "%";
+  if (["population", "households"].includes(v.id)) return fmt(x);
+  return fmt1(x) + (v.unit && v.unit !== "people" && v.unit !== "households" ? " " + v.unit : "");
+}
+
+function classify(values, classing) {
+  const s = values.slice().sort((a, b) => a - b), n = PALETTE.length;
+  if (!s.length) return [];
+  if (classing === "equal") {
+    const lo = s[0], hi = s[s.length - 1];
+    return Array.from({ length: n - 1 }, (_, i) => lo + (hi - lo) * (i + 1) / n);
+  }
+  return [...new Set(Array.from({ length: n - 1 }, (_, i) => s[Math.floor(s.length * (i + 1) / n)]))];
+}
+
+function colorFor(x) {
+  if (x == null) return NO_DATA;
+  let i = 0;
+  while (i < varBreaks.length && x >= varBreaks[i]) i++;
+  return PALETTE[Math.round(i * (PALETTE.length - 1) / Math.max(varBreaks.length, 1))];
+}
+
+function featureName(p) {
+  return p.ward != null ? `${p.municipality} ward ${p.ward}${p.names && p.names.length ? ` (${escapeHtml(p.names[0])})` : ""}`
+                        : `${p.name} ${p.type}`;
+}
+
+function varStyle(f) {
+  const x = f.properties.v[currentVariable().id], picked = f.properties === varPicked;
+  return { fillColor: colorFor(x), fillOpacity: x == null ? 0.35 : 0.82,
+           color: picked ? "#ff00ff" : "#555", weight: picked ? 3 : (state.level === "ward" ? 0.2 : 0.4), opacity: picked ? 1 : 0.6 };
+}
+
+const LIST_GROUPS = ["Religion", "Caste / ethnicity", "Mother tongue"];
+
+function variableTitle(v) { return LIST_GROUPS.includes(v.group) ? `${v.group}: ${v.label}` : v.label; }
+
+function populateVariables() {
+  const sel = $("var-select");
+  const groups = [...new Set(variables.map(v => v.group))];
+  sel.innerHTML = groups.map(g => `<optgroup label="${escapeHtml(g)}">` +
+    variables.filter(v => v.group === g).map(v =>
+      `<option value="${v.id}">${escapeHtml(LIST_GROUPS.includes(g) ? `${g.split(" /")[0]} (${v.label})` : v.label)}</option>`).join("") +
+    `</optgroup>`).join("");
+  sel.value = state.variable;
+}
+
+async function drawVariable() {
+  if (!variables.length) {
+    $("var-legend").innerHTML = `<p class="loading">Loading…</p>`;
+    variables = (await loadLevel("local")).variables;
+    populateVariables();
+  }
+  const v = currentVariable();
+  state.variable = v.id;
+  const wardOk = v.levels === "both";
+  if (!wardOk) state.level = "local";
+  toggleActive($("level-tabs"), "level", state.level);
+  $("level-tabs").querySelector('[data-level="ward"]').disabled = !wardOk;
+  setHash(`variable/${v.id}/${state.level}`);
+
+  if (state.level === "ward" && !levelData.ward) $("var-legend").innerHTML = `<p class="loading">Loading all 6,700+ wards…</p>`;
+  const data = await loadLevel(state.level);
+  if (state.mode !== "demographics" || state.view !== "variable" || currentVariable() !== v) return;
+
+  varBreaks = classify(data.features.map(f => f.properties.v[v.id]).filter(x => x != null), state.classing);
+  if (varLayerLevel !== state.level) {
+    if (varLayer) map.removeLayer(varLayer);
+    varPicked = null;
+    varLayer = L.geoJSON(data, {
+      pane: "variables", renderer: varRenderer, style: varStyle,
+      onEachFeature: (f, l) => {
+        l.bindTooltip(() => `${featureName(f.properties)}<br><b>${fmtValue(f.properties.v[currentVariable().id], currentVariable())}</b>`, { sticky: true });
+        l.on("click", () => pickFeature(f));
+      }
+    });
+    varLayerLevel = state.level;
+  } else {
+    varLayer.setStyle(varStyle);
+  }
+  varLayer.addTo(map);
+  drawLegend(v, data);
+  if (varPicked) pickFeature(data.features.find(f => f.properties === varPicked));
+  else $("var-picked").innerHTML = `<p class="hint">Hover over the map to see values. Click an area for more.</p>`;
+}
+
+function drawLegend(v, data) {
+  const vals = data.features.map(f => f.properties.v[v.id]).filter(x => x != null);
+  const lo = Math.min(...vals), hi = Math.max(...vals);
+  const edges = [lo, ...varBreaks, hi];
+  const range = (a, b) => fmtValue(a, v) === fmtValue(b, v) ? fmtValue(a, v) : `${fmtValue(a, v)} – ${fmtValue(b, v)}`;
+  const rows = varBreaks.length ? edges.slice(0, -1).map((a, i) =>
+    `<div><span style="background:${colorFor(a)}"></span>${range(a, edges[i + 1])}</div>`).join("") : "";
+  const missing = data.features.length - vals.length;
+  const why = v.complete === false
+    ? "Group not among this local unit's largest groups in the census tables (usually a very small share)"
+    : "No census data (e.g. protected areas)";
+  $("var-legend").innerHTML = `<div class="section"><h3>${escapeHtml(variableTitle(v))}${v.unit && v.unit !== "%" ? ` <small>(${escapeHtml(v.unit)})</small>` : ""}</h3>
+    <div class="ramp">${rows}${missing ? `<div><span style="background:${NO_DATA};opacity:.5"></span>${why}</div>` : ""}</div>
+    <p class="note">${state.level === "ward" ? "Wards" : "Local units"} shown: ${fmt(vals.length)}.
+      ${v.levels === "local" ? "Caste, religion and language are published only for whole local units." : ""}</p></div>`;
+}
+
+function pickFeature(f) {
+  const v = currentVariable(), p = f.properties;
+  varPicked = p;
+  varLayer.setStyle(varStyle);
+  const all = levelData[state.level] && varLayer ? varLayer.getLayers().map(l => l.feature.properties.v[v.id]).filter(x => x != null) : [];
+  const x = p.v[v.id];
+  const rank = x == null ? null : all.filter(y => y > x).length + 1;
+  const label = state.level === "ward" ? "wards" : "local units";
+  $("var-picked").innerHTML = `<div class="picked">
+      <h2>${featureName(p)}</h2>
+      <div class="meta">${escapeHtml(p.district)} district${p.ward != null ? `, ${escapeHtml(p.type)}` : ""}</div>
+      <div class="big">${fmtValue(x, v)}</div>
+      <div>${escapeHtml(variableTitle(v))}</div>
+      ${rank ? `<div class="note">${ordinal(rank)} highest of ${fmt(all.length)} ${label}</div>` : ""}
+      <button class="link-btn" type="button" id="open-profile">Open full profile</button>
+    </div>`;
+  $("open-profile").addEventListener("click", () => openProfile(p));
+}
+
+function ordinal(n) {
+  const s = ["th", "st", "nd", "rd"], v = n % 100;
+  return fmt(n) + (s[(v - 20) % 10] || s[v] || s[0]);
+}
+
+async function openProfile(p) {
+  const cid = p.constituencies[0];
+  setMode("demographics", "explore");
+  await selectConstituency(cid);
+  if (p.ward != null) {
+    const f = current.data.features.find(f => f.properties.municipality === p.municipality && f.properties.ward === p.ward);
+    if (f) showWard(f, true);
+  } else {
+    showMunicipality(p.name);
+  }
+}
+
+// ---- Election results ------------------------------------------------------
+// index.json lists elections by level; each has races (FPTP / party list, or mayor / deputy /
+// ward chair), and each race is drawn on its own boundaries ("geography").
+let electionIndex = null, electionIndexLoad = null, elRace = null, elLayer = null, elLayerGeo = null, elToken = 0;
+let constituencyData = null;
+const raceFiles = {}, geoFiles = {}, elFeatures = {};
+const SHARE_BREAKS = [10, 20, 30, 40, 50, 60];
+const BODY_SHORT = { "House of Representatives": "HoR", "Constituent Assembly": "Constituent Assembly",
+                     "Provincial Assemblies": "Provincial", "Local levels": "Local" };
+
+function loadElectionIndex() {
+  return electionIndexLoad ||= fetch(`data/elections/index.json?v=${DATA_VERSION}`).then(r => r.json())
+    .catch(() => ({ elections: [], geographies: {} })).then(ix => (electionIndex = ix));
+}
+
+function loadGeography(g) {
+  if (g === "hor2017") return Promise.resolve(constituencyData);
+  if (g === "local" || g === "ward") return loadLevel(g);
+  return geoFiles[g] ||= loadElectionIndex().then(ix =>
+    fetch(`data/elections/${ix.geographies[g].file}?v=${DATA_VERSION}`).then(r => r.json()));
+}
+
+function currentElection() { return electionIndex && electionIndex.elections && electionIndex.elections.find(e => e.id === state.election); }
+function currentRace() { const e = currentElection(); return e ? e.races.find(r => r.id === state.race) || e.races[0] : null; }
+const isPartyList = race => race.id === "pr";
+const areaKey = (g, p) => g === "local" || g === "ward" ? p.key : p.id;
+
+function areaName(g, p) {
+  if (g === "local") return `${p.name} ${p.type}`;
+  if (g === "ward") return featureName(p);
+  return p.name;
+}
+
+function areaMeta(g, p) {
+  if (g === "hor2017") return `${p.district} district, ${p.province} Province`;
+  if (g === "local" || g === "ward") return `${escapeHtml(p.district)} district`;
+  if (g === "pa2017") return `${p.district} district, ${PROVINCE_NAMES[p.province_no]} Province · part of ${p.district} ${p.hor.split("-").pop()} (HoR)`;
+  return `${p.district} district${p.approx_split ? " · boundary through the city is approximate" : ""}`;
+}
+
+const party = pid => (elRace && elRace.parties[pid]) || { name: pid, short: pid, color: "#9e9e9e" };
+const winnerOf = r => r && r.c.length ? (r.c.find(c => c.w) || r.c[0]) : null;
+const totalVotes = r => r.c.reduce((s, c) => s + c.v, 0);
+
+function shareOf(r, pid) {
+  const t = totalVotes(r);
+  return t ? 100 * r.c.filter(c => c.p === pid).reduce((s, c) => s + c.v, 0) / t : null;
+}
+
+function marginOf(r) {
+  const t = totalVotes(r);
+  return t && r.c.length > 1 ? 100 * (r.c[0].v - r.c[1].v) / t : 100;
+}
+
+function shareColor(s) {
+  let i = 0;
+  while (i < SHARE_BREAKS.length && s >= SHARE_BREAKS[i]) i++;
+  return PALETTE[i];
+}
+
+function elStyle(f) {
+  const race = currentRace(), g = race.geography, id = areaKey(g, f.properties);
+  const r = elRace && elRace.results[id], w = winnerOf(r), picked = state.area === id;
+  const base = { color: picked ? "#ff00ff" : "#ffffff", weight: picked ? 3 : g === "ward" ? 0.25 : 0.7, opacity: picked ? 1 : 0.8 };
+  if (!w) return { ...base, fillColor: NO_DATA, fillOpacity: 0.3 };
+  if (state.colorBy === "share") return { ...base, fillColor: shareColor(shareOf(r, state.party)), fillOpacity: 0.85 };
+  const opacity = state.colorBy === "margin" ? 0.15 + 0.8 * Math.min(marginOf(r) / 30, 1) : 0.8;
+  return { ...base, fillColor: party(w.p).color, fillOpacity: opacity };
+}
+
+function elTooltip(f) {
+  const race = currentRace(), g = race.geography, r = elRace && elRace.results[areaKey(g, f.properties)], w = winnerOf(r);
+  if (!w) return `${escapeHtml(areaName(g, f.properties))}<br><small>No result</small>`;
+  const who = w.n ? `<b>${escapeHtml(w.n)}</b> (${escapeHtml(party(w.p).short)})` : `<b>${escapeHtml(party(w.p).name)}</b> leads`;
+  const extra = state.colorBy === "share" ? `<br>${escapeHtml(party(state.party).short)}: ${fmt1(shareOf(r, state.party))}%`
+              : `<br>${fmt1(shareOf(r, w.p))}% of the vote`;
+  return `${escapeHtml(areaName(g, f.properties))}<br>${who}${totalVotes(r) ? extra : ""}`;
+}
+
+function renderElectionControls() {
+  const e = currentElection();
+  toggleActive($("el-level-tabs"), "level", state.elLevel);
+  const list = electionIndex.elections.filter(x => x.level === state.elLevel);
+  $("el-elections").innerHTML = list.map(x => `<button type="button" data-eid="${x.id}" class="${x.id === e.id ? "active" : ""}">
+    ${x.year_bs} <small>(${x.year})</small>${state.elLevel === "national" ? `<br><small>${BODY_SHORT[x.body] || x.body}</small>` : ""}</button>`).join("");
+  $("el-races").innerHTML = e.races.map(r => `<button type="button" data-race="${r.id}" class="${r.id === currentRace().id ? "active" : ""}">${escapeHtml(r.label)}</button>`).join("");
+  $("el-source").innerHTML = `${escapeHtml(e.note || "")} Source: ${escapeHtml(e.source || "")}`;
+}
+
+function partyTotals(race) {
+  const votes = {}, seats = {};
+  Object.values(elRace.results).forEach(r => {
+    const w = winnerOf(r);
+    if (w) seats[w.p] = (seats[w.p] || 0) + 1;
+    r.c.forEach(c => { votes[c.p] = (votes[c.p] || 0) + c.v; });
+  });
+  return { votes: elRace.national || votes, seats };
+}
+
+function drawPartyOptions(totals) {
+  const pids = Object.keys(totals.votes).filter(p => totals.votes[p] > 0).sort((a, b) => totals.votes[b] - totals.votes[a]);
+  if (!pids.includes(state.party)) state.party = pids[0];
+  $("el-party").innerHTML = pids.slice(0, 40).map(p => `<option value="${p}">${escapeHtml(party(p).name)}</option>`).join("");
+  $("el-party").value = state.party;
+}
+
+function prow(pid, value, max, label, clickable) {
+  return `<div class="prow${clickable ? " clickable" : ""}" ${clickable ? `data-party="${pid}"` : ""} title="${escapeHtml(party(pid).name)}">
+    <span><i class="party-dot" style="background:${party(pid).color}"></i>${escapeHtml(party(pid).short)}</span>
+    <span class="track"><i style="width:${100 * value / max}%;background:${party(pid).color}"></i></span>
+    <span class="val">${label}</span></div>`;
+}
+
+function drawElectionSummary(totals) {
+  const race = currentRace(), e = currentElection();
+  const vt = Object.values(totals.votes).reduce((s, v) => s + v, 0);
+  const byVotes = Object.keys(totals.votes).filter(p => totals.votes[p] > 0).sort((a, b) => totals.votes[b] - totals.votes[a]);
+  const top = byVotes.slice(0, 12), rest = byVotes.slice(12).reduce((s, p) => s + totals.votes[p], 0);
+  let html = "";
+  if (!isPartyList(race)) {
+    const seats = Object.entries(totals.seats).sort((a, b) => b[1] - a[1]);
+    const n = seats.reduce((s, x) => s + x[1], 0);
+    const what = race.geography === "ward" ? "Ward chairs won" : race.geography === "local" ? `${race.label} posts won` : "Seats won";
+    html += `<div class="section"><h3>${what} <small>(${fmt(n)})</small></h3>` +
+      seats.map(([p, k]) => prow(p, k, seats[0][1], fmt(k), true)).join("") + `</div>`;
+  }
+  if (vt) {
+    const heading = isPartyList(race) ? `Party-list votes${elRace.national ? ", all Nepal" : ""}` : "Share of votes cast for candidates";
+    html += `<div class="section"><h3>${heading}</h3>` +
+      top.map(p => prow(p, totals.votes[p], totals.votes[top[0]], `${fmt1(100 * totals.votes[p] / vt)}%`, true)).join("") +
+      (rest ? `<div class="prow"><span>Others</span><span></span><span class="val">${fmt1(100 * rest / vt)}%</span></div>` : "") +
+      `<p class="note">${fmt(vt)} valid votes.${isPartyList(race) && race.seats ? ` ${race.seats} seats are shared out in proportion to these votes among parties that pass the threshold.` : ""}</p></div>`;
+  }
+  $("el-summary").innerHTML = html;
+  $("el-summary").querySelectorAll("[data-party]").forEach(d => d.addEventListener("click", () => {
+    state.colorBy = "share"; state.party = d.dataset.party; refreshElectionMap();
+  }));
+}
+
+function drawElectionLegend() {
+  const race = currentRace();
+  $("el-color").value = state.colorBy;
+  $("el-party-field").hidden = state.colorBy !== "share";
+  if (!race.geography) {
+    $("el-legend").innerHTML = `<p class="hint">Party-list votes for this election are only available as national totals, listed below.</p>`;
+    return;
+  }
+  if (state.colorBy === "share") {
+    const edges = [0, ...SHARE_BREAKS];
+    $("el-legend").innerHTML = `<div class="ramp">` + edges.map((a, i) =>
+      `<div><span style="background:${PALETTE[i]}"></span>${i < SHARE_BREAKS.length ? `${a}–${edges[i + 1]}%` : `${a}% or more`}</div>`).join("") + `</div>`;
+  } else {
+    $("el-legend").innerHTML = `<p class="note">${state.colorBy === "margin" ? "Paler areas were won narrowly; solid colour means a lead of 30 points or more. " : ""}
+      Colours match the party list below. Click an area for every candidate's votes.</p>`;
+  }
+}
+
+function refreshElectionMap() {
+  if (elLayer) elLayer.setStyle(elStyle);
+  drawElectionLegend();
+  if (state.colorBy === "share") $("el-party").value = state.party;
+}
+
+async function enterElections() {
+  const token = ++elToken;
+  $("el-summary").innerHTML = `<p class="loading">Loading…</p>`;
+  await loadElectionIndex();
+  const list = electionIndex.elections;
+  if (!list.length) {
+    $("el-summary").innerHTML = `<p class="hint">No election results have been added yet.</p>`;
+    return;
+  }
+  let e = list.find(x => x.id === state.election) || list.find(x => x.level === state.elLevel) || list[0];
+  state.election = e.id;
+  state.elLevel = e.level;
+  const race = currentRace();
+  state.race = race.id;
+  renderElectionControls();
+  if (race.geography === "ward" && !levelData.ward) $("el-summary").innerHTML = `<p class="loading">Loading all 6,700+ wards…</p>`;
+  const [data, geo] = await Promise.all([
+    raceFiles[race.file] ||= fetch(`data/elections/${race.file}?v=${DATA_VERSION}`).then(r => r.json()),
+    race.geography ? loadGeography(race.geography) : null]);
+  if (token !== elToken || state.mode !== "elections") return;
+  elRace = data;
+
+  if (elLayerGeo !== race.geography) {
+    if (elLayer) map.removeLayer(elLayer);
+    elLayer = null;
+    elLayerGeo = race.geography;
+    if (geo) {
+      const g = race.geography;
+      elFeatures[g] = {};
+      elLayer = L.geoJSON(geo, {
+        pane: "variables", renderer: varRenderer, style: elStyle,
+        onEachFeature: (f, l) => {
+          elFeatures[g][areaKey(g, f.properties)] = l;
+          l.bindTooltip(() => elTooltip(f), { sticky: true });
+          l.on("click", () => showElectionArea(areaKey(g, f.properties)));
+        }
+      });
+    }
+  } else if (elLayer) {
+    elLayer.setStyle(elStyle);
+  }
+  if (elLayer) elLayer.addTo(map);
+  constituencies.setStyle(constituencyStyle);
+
+  const totals = partyTotals(race);
+  drawPartyOptions(totals);
+  drawElectionLegend();
+  drawElectionSummary(totals);
+  if (state.area && elFeatures[race.geography] && elFeatures[race.geography][state.area]) showElectionArea(state.area);
+  else {
+    state.area = null;
+    $("election-info").innerHTML = race.geography ? `<p class="hint">Click an area on the map to see every candidate's votes.</p>` : "";
+    setHash(`elections/${e.id}/${race.id}`);
+  }
+}
+
+function showElectionArea(id, zoom = false) {
+  const race = currentRace(), g = race.geography, layer = elFeatures[g] && elFeatures[g][id];
+  if (!layer) return;
+  state.area = id;
+  elLayer.setStyle(elStyle);
+  if (zoom) map.fitBounds(layer.getBounds(), { padding: [40, 40], maxZoom: 14 });
+  const p = layer.feature.properties, r = elRace.results[id];
+  let body;
+  if (!r || !r.c.length) {
+    body = `<p class="hint">No result for this area in this election.</p>`;
+  } else {
+    const t = totalVotes(r), max = r.c[0].v || 1;
+    body = r.c.map(c => {
+      const pt = party(c.p), label = c.n || pt.name;
+      return `<div class="cand${c.w ? " won" : ""}">
+        <span class="who"><i class="party-dot" style="background:${pt.color}"></i><span>${escapeHtml(label)}${c.w ? " ✓" : ""}
+          ${c.n ? `<br><small>${escapeHtml(pt.name)}${c.a ? ` · ${c.a}` : ""}${c.g ? ` · ${c.g === "F" ? "woman" : c.g === "M" ? "man" : "other"}` : ""}</small>` : ""}</span></span>
+        <span class="n">${t ? fmt(c.v) : "–"}${t ? `<br><small>${fmt1(100 * c.v / t)}%</small>` : ""}</span>
+        <span class="track"><i style="width:${100 * c.v / max}%;background:${pt.color}"></i></span></div>`;
+    }).join("");
+    if (r.electorate) body = `<div class="note">Registered voters ${fmt(r.electorate)} · votes cast ${fmt(r.cast)}
+      (${fmt1(100 * r.cast / r.electorate)}% turnout) · valid ${fmt(r.valid)}</div>` + body;
+    if (!t) body = `<p class="note">Elected unopposed or without a published vote count.</p>` + body;
+    if (r.partial) body += `<p class="note">Only the winner is available for this constituency.</p>`;
+    else if (currentElection().id === "ca-2064") body += `<p class="note">Only the leading candidates are listed.</p>`;
+    if (r.members) body += `<div class="section members"><h3>Other elected ward members</h3>` + r.members.map(m =>
+      `<div><i class="party-dot" style="background:${party(m.p).color}"></i>${escapeHtml(m.n)} <small>&nbsp;${escapeHtml(m.post)}, ${escapeHtml(party(m.p).short)}</small></div>`).join("") + `</div>`;
+  }
+  $("election-info").innerHTML = `<div class="picked"><h2>${escapeHtml(areaName(g, p))}</h2>
+    <div class="meta">${areaMeta(g, p)}</div>
+    <div class="meta"><b>${escapeHtml(currentElection().title)}</b> · ${escapeHtml(race.label)}</div>${body}</div>`;
+  setHash(`elections/${state.election}/${race.id}/${id}`);
+}
+
+Promise.all([
+  fetch(`data/constituencies.geojson?v=${DATA_VERSION}`).then(r => r.json()),
+  fetch(`data/protected_areas.geojson?v=${DATA_VERSION}`).then(r => r.json())
+]).then(([cData, pData]) => {
+  protectedAreas = L.geoJSON(pData, {
+    style: { color: "#bbbbbb", weight: 1, dashArray: "4 3", fillColor: "#999", fillOpacity: 0.25 },
+    onEachFeature: (f, l) => l.bindTooltip(`${f.properties.name} (${f.properties.type})`, { sticky: true })
+  }).addTo(map);
+
+  constituencyData = cData;
+  constituencies = L.geoJSON(cData, {
+    style: constituencyStyle,
+    onEachFeature: (f, l) => {
+      byId[f.properties.id] = l;
+      l.bindTooltip(f.properties.name, { sticky: true });
+      l.on("click", () => onConstituencyClick(f.properties.id));
+      l.on("mouseover", () => { if (f.properties.id !== selected || state.mode !== "demographics") l.setStyle({ weight: 3, color: "#ffff99" }); });
+      l.on("mouseout", () => constituencies.resetStyle(l));
+    }
+  }).addTo(map);
+
+  L.control.layers({ "Satellite (Google Hybrid)": hybrid, "Street map (OpenStreetMap)": osm },
+                   { "Constituencies": constituencies, "Protected areas": protectedAreas }).addTo(map);
+
+  const list = document.getElementById("constituency-list");
+  cData.features.forEach(f => {
+    const o = document.createElement("option");
+    o.value = f.properties.name;
+    o.label = `${f.properties.district}, ${f.properties.province}`;
+    list.appendChild(o);
+  });
+
+  document.getElementById("legend").innerHTML = "<b>Provinces</b>" + Object.keys(PROVINCE_NAMES).map(k =>
+    `<div><span style="background:${PROVINCE_COLORS[k]}"></span>${PROVINCE_NAMES[k]}</div>`).join("") +
+    `<div><span style="background:#999;opacity:.6"></span>Protected areas (no constituency)</div>`;
+
+  const nameToId = Object.fromEntries(cData.features.map(f => [f.properties.name.toLowerCase(), f.properties.id]));
+  const search = document.getElementById("search");
+  const trySearch = () => {
+    const id = nameToId[search.value.trim().toLowerCase()];
+    if (id && id !== selected) selectConstituency(id);
+  };
+  search.addEventListener("change", trySearch);
+  search.addEventListener("input", trySearch);
+  document.getElementById("reset").addEventListener("click", resetView);
+
+  $("mode-tabs").addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (b && b.dataset.mode !== state.mode) setMode(b.dataset.mode);
+  });
+  $("view-tabs").addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (b && b.dataset.view !== state.view) setMode("demographics", b.dataset.view);
+  });
+  $("level-tabs").addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (b && !b.disabled && b.dataset.level !== state.level) { state.level = b.dataset.level; drawVariable(); }
+  });
+  $("var-select").addEventListener("change", e => { state.variable = e.target.value; drawVariable(); });
+  $("class-select").addEventListener("change", e => { state.classing = e.target.value; drawVariable(); });
+  const click = (id, fn) => $(id).addEventListener("click", e => { const b = e.target.closest("button"); if (b) fn(b.dataset); });
+  click("el-level-tabs", d => {
+    if (d.level === state.elLevel) return;
+    state.elLevel = d.level;
+    const first = electionIndex && electionIndex.elections.find(x => x.level === d.level);
+    state.election = first ? first.id : null;
+    state.race = null;
+    enterElections();
+  });
+  click("el-elections", d => { if (d.eid !== state.election) { state.election = d.eid; enterElections(); } });
+  click("el-races", d => { if (d.race !== state.race) { state.race = d.race; enterElections(); } });
+  $("el-color").addEventListener("change", e => { state.colorBy = e.target.value; refreshElectionMap(); });
+  $("el-party").addEventListener("change", e => { state.party = e.target.value; refreshElectionMap(); });
+
+  // URLs: #kaski-3 (explore), #variable/<variable>/<local|ward>,
+  // #elections/<election>/<race>/<area> (area: constituency id, or "district|local unit[|ward]")
+  const fromHash = async () => {
+    const parts = decodeURIComponent(location.hash.slice(1)).split("/");
+    if (!parts[0]) { await setMode("elections"); return; }
+    if (parts[0] === "variable") {
+      if (parts[1]) state.variable = parts[1];
+      if (parts[2] === "ward" || parts[2] === "local") state.level = parts[2];
+      setMode("demographics", "variable");
+    } else if (parts[0] === "elections") {
+      if (parts[1]) state.election = parts[1];
+      if (parts[2]) state.race = parts[2];
+      state.area = parts.slice(3).join("/") || null;
+      await setMode("elections");
+      if (state.area) showElectionArea(state.area, true);
+    } else if (byId[parts[0]]) {
+      if (state.mode !== "demographics" || state.view !== "explore") setMode("demographics", "explore");
+      if (parts[0] !== selected) selectConstituency(parts[0]);
+    }
+  };
+  window.addEventListener("hashchange", fromHash);
+  fromHash();
+});
+</script>
+</body>
+</html>
