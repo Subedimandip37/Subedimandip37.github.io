@@ -176,6 +176,26 @@
       "source": "Nepal Research 1991 PDF + election.nepsebajar.com 2048 winners (205 constituencies). Geography: Wikimedia 1991 results-by-constituency map (pre-census delimitation; 10 seats differ from 1994)."
     },
     {
+      "id": "ref-2037",
+      "level": "national",
+      "body": "Referendum",
+      "year": 1980,
+      "year_bs": 2037,
+      "date": "2 May 1980",
+      "title": "Governmental system referendum 2037 (1980)",
+      "note": "Voters chose between retaining the partyless panchayat system and introducing a multi-party system. Results are shown by the 75 districts of the time.",
+      "races": [
+        {
+          "id": "choice",
+          "label": "Panchayat vs multi-party",
+          "geography": "districts1980",
+          "seats": 75,
+          "file": "races/ref-2037.json"
+        }
+      ],
+      "source": "Election Commission of Nepal via Wikipedia (en.wikipedia.org/wiki/1980_Nepalese_governmental_system_referendum); Nohlen et al. / Rishikesh Shaha. District boundaries: GADM 3.6 (75 districts)."
+    },
+    {
       "id": "hor-2015",
       "level": "national",
       "body": "House of Representatives",
@@ -341,6 +361,10 @@
     "hor1959": {
       "label": "109 HoR constituencies (1959 / 2015 BS, approximate)",
       "file": "geo/hor1959.geojson"
+    },
+    "districts1980": {
+      "label": "75 districts (1980 referendum)",
+      "file": "geo/districts1980.geojson"
     }
   }
 }
